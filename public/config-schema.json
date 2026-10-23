@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "required": ["datasets"],
+  "properties": {
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "items": [
+        {
+          "title": "Jeu de données GBFS",
+          "description": "Le jeu de métadonnées produit par le traitement GBFS (sans données). Seuls ces jeux sont proposés ; les jeux liés « stations », « véhicules » et « zones de circulation » sont détectés automatiquement et ajoutés à la configuration.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "href": { "type": "string" },
+            "title": { "type": "string" },
+            "id": { "type": "string" },
+            "schema": { "type": "array" },
+            "relatedDatasets": { "type": "array" }
+          },
+          "layout": {
+            "getItems": {
+              "url": "api/v1/datasets?type=metaOnly&q={q}&select=id,title,schema,relatedDatasets&${context.datasetFilter}&size=50",
+              "itemKey": "data[\"href\"]",
+              "itemTitle": "data[\"title\"]",
+              "itemsResults": "data.results.filter(d => (d.relatedDatasets ?? []).length >= 1)"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
