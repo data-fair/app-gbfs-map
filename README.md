@@ -12,7 +12,7 @@ L'application s'appuie sur le traitement [processing-gbfs](https://github.com/da
 - **zones de circulation** : les polygones de geofencing et leurs règles ;
 - **types de véhicules** et **tarifs** : catalogues, non cartographiés ici.
 
-La configuration ne demande que la sélection du jeu de métadonnées : les jeux liés sont détectés automatiquement (`relatedDatasets`, classification par schéma) et injectés dans la configuration dans des champs cachés. Les jeux sont des jeux REST entièrement remplacés à chaque exécution du traitement : l'application les relit, elle ne contacte jamais directement le service GBFS (pas de contrainte de CORS).
+La configuration ne demande que la sélection du jeu de métadonnées : les jeux liés sont détectés automatiquement comme fragments de ce jeu (`partOf`, classification par schéma) et injectés dans la configuration dans des champs cachés. Les jeux sont des jeux REST entièrement remplacés à chaque exécution du traitement : l'application les relit, elle ne contacte jamais directement le service GBFS (pas de contrainte de CORS).
 
 ## Couches de la carte
 

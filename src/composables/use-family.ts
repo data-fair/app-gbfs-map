@@ -5,16 +5,16 @@ import {
   classifyDataset,
   datasetDocUrl,
   familyFromConfig,
-  linksBackTo,
+  fragmentsListUrl,
   type LinkedRef,
-  type MetadataDoc,
   type ResourceKind
 } from './gbfs.js'
 
 /**
- * Résout la famille de jeux de données du traitement GBFS :
- * quand le jeu de métadonnées sélectionné change, les jeux liés cartographiables
- * (stations, véhicules, zones de circulation) sont détectés via relatedDatasets.
+ * Résout la famille de jeux de données du traitement GBFS : le traitement rattache les
+ * jeux produits au jeu de métadonnées comme fragments (`partOf`). Quand le jeu de
+ * métadonnées sélectionné change, ses fragments sont listés et les jeux cartographiables
+ * (stations, véhicules, zones de circulation) sont classés par schéma.
  *
  * La famille complète est poussée dans le tableau racine configuration.datasets par
  * messages set-config, en mode draft : data-fair n'accorde le contournement de
@@ -50,40 +50,24 @@ export function useFamily () {
 
   async function resolve () {
     const dataset = metadataDataset.value
-    if ((!dataset?.href && !dataset?.id) || resolving) return
+    const selectedId = dataset?.id as string | undefined
+    if (!selectedId || resolving) return
     resolving = true
     error.value = null
     try {
-      const selfHref = dataset.href ?? datasetDocUrl(application.apiUrl, dataset.id)
-      const selfDoc: MetadataDoc = await fetchJson(selfHref)
-      const related = selfDoc.relatedDatasets ?? []
-      const selectedId = dataset.id as string | undefined
+      const fragments = await fetchJson<{ results: Array<{ id: string, title?: string, href?: string, schema?: Array<{ key?: string }> }> }>(
+        fragmentsListUrl(application.apiUrl, selectedId))
 
-      // document de chaque jeu candidat, pour le classer par schéma. Les liens
-      // bidirectionnels (posés par le traitement) priment sur un lien ajouté à la main.
       const found = new Map<ResourceKind, LinkedRef>()
-      const fallback = new Map<ResourceKind, LinkedRef>()
-      await Promise.all(related.map(async (rel) => {
-        if (!rel?.id) return
-        try {
-          const doc = await fetchJson<any>(datasetDocUrl(application.apiUrl, rel.id))
-          const kind = classifyDataset(doc)
-          if (!kind) return
-          const linkedRef: LinkedRef = {
-            id: doc.id ?? rel.id,
-            href: doc.href ?? datasetDocUrl(application.apiUrl, rel.id),
-            title: doc.title ?? rel.id,
-            schema: doc.schema
-          }
-          const target = linksBackTo(doc, selectedId) ? found : fallback
-          if (!target.has(kind) && !found.has(kind)) target.set(kind, linkedRef)
-        } catch {
-          // un jeu lié indisponible n'empêche pas d'afficher les autres couches
-        }
-      }))
-      // un schéma seul reste un indice de repli quand aucun lien retour n'est disponible
-      for (const [kind, linkedRef] of fallback) {
-        if (!found.has(kind)) found.set(kind, linkedRef)
+      for (const doc of fragments.results ?? []) {
+        const kind = classifyDataset(doc)
+        if (!kind || found.has(kind)) continue
+        found.set(kind, {
+          id: doc.id,
+          href: doc.href ?? datasetDocUrl(application.apiUrl, doc.id),
+          title: doc.title ?? doc.id,
+          schema: doc.schema
+        })
       }
 
       localLinked.value = Object.fromEntries(found) as Partial<Record<ResourceKind, LinkedRef>>

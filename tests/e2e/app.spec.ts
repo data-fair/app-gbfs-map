@@ -102,7 +102,7 @@ test.describe('app-gbfs-map', () => {
   })
 
   test('signale une configuration sans jeu lié GBFS', async ({ page }) => {
-    await mockApp(page, { withoutRelated: true })
+    await mockApp(page, { withoutFragments: true })
     await page.goto('/')
 
     await expect(page.getByText(/Aucun jeu lié/)).toBeVisible({ timeout: 10000 })

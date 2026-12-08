@@ -155,35 +155,22 @@ export const ZONES_GEOJSON = {
 }
 
 const DOCS: Record<string, any> = {
-  'gbfs-meta': {
-    id: 'gbfs-meta',
-    href: '/api/v1/datasets/gbfs-meta',
-    title: 'Citiz Grand Poitiers',
-    relatedDatasets: [
-      { id: 'gbfs-stations', title: 'Citiz Grand Poitiers - stations' },
-      { id: 'gbfs-vehicles', title: 'Citiz Grand Poitiers - véhicules' },
-      { id: 'gbfs-zones', title: 'Citiz Grand Poitiers - zones de circulation' }
-    ]
-  },
   'gbfs-stations': {
     id: 'gbfs-stations',
     href: '/api/v1/datasets/gbfs-stations',
     title: 'Citiz Grand Poitiers - stations',
-    relatedDatasets: [{ id: 'gbfs-meta', title: 'Citiz Grand Poitiers' }],
     schema: [{ key: 'station_id' }, { key: 'name' }, { key: 'num_vehicles_available' }, { key: 'num_docks_available' }]
   },
   'gbfs-vehicles': {
     id: 'gbfs-vehicles',
     href: '/api/v1/datasets/gbfs-vehicles',
     title: 'Citiz Grand Poitiers - véhicules',
-    relatedDatasets: [{ id: 'gbfs-meta', title: 'Citiz Grand Poitiers' }],
     schema: [{ key: 'vehicle_id' }, { key: 'form_factor' }, { key: 'vehicle_type_id' }]
   },
   'gbfs-zones': {
     id: 'gbfs-zones',
     href: '/api/v1/datasets/gbfs-zones',
     title: 'Citiz Grand Poitiers - zones de circulation',
-    relatedDatasets: [{ id: 'gbfs-meta', title: 'Citiz Grand Poitiers' }],
     schema: [{ key: 'geometry' }, { key: 'ride_start_allowed' }, { key: 'maximum_speed_kph' }]
   }
 }
@@ -191,8 +178,8 @@ const DOCS: Record<string, any> = {
 export interface MockOptions {
   /** contenu de configuration.datasets — par défaut le jeu de métadonnées avec famille complète */
   datasets?: any[]
-  /** retire les jeux liés du jeu de métadonnées */
-  withoutRelated?: boolean
+  /** simule un jeu de métadonnées sans fragment */
+  withoutFragments?: boolean
   /** retire une couche de la famille (stations, vehicles ou zones) */
   withoutLayer?: 'stations' | 'vehicles' | 'zones'
 }
@@ -200,12 +187,9 @@ export interface MockOptions {
 export async function mockApp (page: Page, options: MockOptions = {}) {
   await mockSite(page)
 
-  const metaDoc = { ...DOCS['gbfs-meta'] }
-  if (options.withoutRelated) metaDoc.relatedDatasets = []
-  if (options.withoutLayer) {
-    const id = `gbfs-${options.withoutLayer}`
-    metaDoc.relatedDatasets = (metaDoc.relatedDatasets ?? []).filter((d: any) => d.id !== id)
-  }
+  const fragments = options.withoutFragments
+    ? []
+    : Object.values(DOCS).filter(doc => options.withoutLayer ? doc.id !== `gbfs-${options.withoutLayer}` : true)
 
   await page.addInitScript(({ appConfig }) => {
     (window as any).APPLICATION = {
@@ -230,7 +214,8 @@ export async function mockApp (page: Page, options: MockOptions = {}) {
   })
 
   await page.route('**/tileserver/styles/klokantech-basic/style.json*', route => route.fulfill({ json: MINIMAL_STYLE }))
-  await page.route('**/api/v1/datasets/gbfs-meta', route => route.fulfill({ json: metaDoc }))
+  // les jeux liés sont les fragments du jeu de métadonnées
+  await page.route('**/api/v1/datasets?partOf=*', route => route.fulfill({ json: { count: fragments.length, results: fragments } }))
   await page.route('**/api/v1/datasets/gbfs-stations', route => route.fulfill({ json: DOCS['gbfs-stations'] }))
   await page.route('**/api/v1/datasets/gbfs-vehicles', route => route.fulfill({ json: DOCS['gbfs-vehicles'] }))
   await page.route('**/api/v1/datasets/gbfs-zones', route => route.fulfill({ json: DOCS['gbfs-zones'] }))

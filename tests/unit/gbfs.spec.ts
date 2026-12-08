@@ -9,10 +9,10 @@ import {
   formatPercent,
   formFactorColor,
   formFactorLabel,
+  fragmentsListUrl,
   gbfsInsertBeforeId,
   isTruncated,
   latestUpdatedAt,
-  linksBackTo,
   stationStatus,
   withStationColors,
   withVehicleColors
@@ -22,6 +22,11 @@ test.describe('URLs API', () => {
   test('datasetDocUrl s\'appuie sur apiUrl, jamais sur un chemin relatif', () => {
     expect(datasetDocUrl('https://host/data-fair/api/v1', 'abc')).toBe('https://host/data-fair/api/v1/datasets/abc')
     expect(datasetDocUrl('https://host/data-fair/api/v1/', 'abc')).toBe('https://host/data-fair/api/v1/datasets/abc')
+  })
+
+  test('fragmentsListUrl interroge les fragments du jeu de métadonnées', () => {
+    expect(fragmentsListUrl('https://host/data-fair/api/v1', 'abc')).toBe('https://host/data-fair/api/v1/datasets?partOf=dataset:abc&size=100&select=id,title,schema')
+    expect(fragmentsListUrl('https://host/data-fair/api/v1/', 'abc')).toBe('https://host/data-fair/api/v1/datasets?partOf=dataset:abc&size=100&select=id,title,schema')
   })
 })
 
@@ -53,13 +58,6 @@ test.describe('classifyDataset', () => {
 })
 
 test.describe('famille de jeux', () => {
-  test('linksBackTo exige un lien retour vers le jeu sélectionné', () => {
-    expect(linksBackTo({ relatedDatasets: [{ id: 'meta' }] }, 'meta')).toBe(true)
-    expect(linksBackTo({ relatedDatasets: [{ id: 'autre' }] }, 'meta')).toBe(false)
-    expect(linksBackTo({}, 'meta')).toBe(false)
-    expect(linksBackTo({ relatedDatasets: [{ id: 'meta' }] }, undefined)).toBe(false)
-  })
-
   test('familyFromConfig classifie les entrées liées du tableau datasets, sans l\'entrée 0', () => {
     const datasets = [
       { id: 'meta', href: 'api/v1/datasets/meta', title: 'Citiz', schema: [] },

@@ -24,13 +24,6 @@ export type ResourceKind = 'stations' | 'vehicles' | 'geofencing-zones'
 /** Couches affichables, telles que l'utilisateur les active ou les masque dans la légende. */
 export type LayerKind = 'stations' | 'vehicles' | 'zones'
 
-export interface MetadataDoc {
-  id: string
-  title?: string
-  href?: string
-  relatedDatasets?: Array<{ id: string, title?: string }>
-}
-
 /**
  * Champs caractéristiques de chaque rôle, dans l'ordre de priorité.
  * Un véhicule porte aussi `station_id` et `vehicle_type_id` : il doit être classé avant
@@ -85,9 +78,14 @@ export function datasetDocUrl (apiUrl: string, id: string): string {
   return `${apiUrl.replace(/\/$/, '')}/datasets/${encodeURIComponent(id)}`
 }
 
-/** Vrai si `doc` référence le jeu `selectedId` (liens bidirectionnels posés par le traitement). */
-export const linksBackTo = (doc: { relatedDatasets?: Array<{ id: string }> }, selectedId: string | undefined): boolean =>
-  !!selectedId && (doc.relatedDatasets ?? []).some(r => r.id === selectedId)
+/**
+ * Jeux rattachés au jeu de métadonnées par le mécanisme de fragments de data-fair
+ * (`partOf`), quand le traitement regroupe la famille. La liste renvoie déjà le schéma
+ * de chaque fragment, ce qui suffit à les classer.
+ */
+export function fragmentsListUrl (apiUrl: string, parentId: string): string {
+  return `${apiUrl.replace(/\/$/, '')}/datasets?partOf=dataset:${encodeURIComponent(parentId)}&size=100&select=id,title,schema`
+}
 
 /* ------------------------------------------------------------------ */
 /* Chargement des couches géographiques                                */
