@@ -59,7 +59,7 @@
     "@data-fair/dev-server": "^2.7.0",
     "@data-fair/lib-common-types": "^1.24.0",
     "@data-fair/lib-types-builder": "^1.14.3",
-    "@intlify/unplugin-vue-i18n": "^11.2.5",
+    "@intlify/unplugin-vue-i18n": "^11.2.9",
     "@playwright/test": "^1.63.0",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^25.6.0",
