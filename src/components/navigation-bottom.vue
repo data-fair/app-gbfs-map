@@ -42,9 +42,9 @@ const sheet = ref(false)
 const tab = ref(LEGEND_PANEL)
 
 function toggleSheet (target: number) {
+  // le groupe est en lecture seule : sans cela il désélectionne l'onglet actif
+  // avant ce handler, et l'onglet actif ne peut plus refermer la feuille
   const open = !(sheet.value && tab.value === target)
-  // le groupe de boutons se désélectionne au clic sur l'onglet actif : on
-  // réaffirme l'onglet voulu pour que le contenu de la feuille reste rendu
   tab.value = target
   sheet.value = open
 }
@@ -100,7 +100,7 @@ watch(() => props.selection, (value) => {
       </v-sheet>
     </v-bottom-sheet>
     <v-bottom-navigation
-      v-model="tab"
+      :model-value="tab"
       style="z-index:3000"
       :aria-label="t('navigation')"
       :color="sheet ? 'primary' : ''"

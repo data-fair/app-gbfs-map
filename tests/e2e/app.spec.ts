@@ -185,6 +185,10 @@ test.describe('app-gbfs-map', () => {
     await nav.getByRole('button', { name: 'Légende' }).click()
     await expect(page.getByRole('checkbox', { name: 'Stations (3)' })).toBeVisible()
 
+    // la feuille de légende couvre le bas de la carte : la refermer avant de cliquer
+    await nav.getByRole('button', { name: 'Légende' }).click()
+    await expect(page.locator('.v-bottom-sheet')).toBeHidden()
+
     // le clic sur la carte ouvre la feuille sur le détail
     await clickMapAt(page, [-1.54, 47.205])
     await expect(page.locator('.v-bottom-sheet').getByText('Gare Centrale')).toBeVisible()
