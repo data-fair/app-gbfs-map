@@ -347,7 +347,9 @@ watch(() => props.zones, () => setSourceData(ZONES_SOURCE, props.zones))
 // première donnée disponible, ou données d'une nouvelle famille : un seul cadrage automatique.
 // Comparer la clé au dernier cadrage évite de recadrer à chaque rafraîchissement, et évite
 // de cadrer sur les anciennes données quand la famille change (elles arrivent après la clé).
-watch(() => [props.stations, props.vehicles, props.zones], () => {
+// La clé est aussi surveillée : elle peut être posée après les données, et sans ce signal
+// le premier cadrage serait manqué (carte laissée à la vue par défaut).
+watch(() => [props.stations, props.vehicles, props.zones, props.fitKey], () => {
   if (loaded && lastFitKey !== props.fitKey) fitData()
 })
 </script>

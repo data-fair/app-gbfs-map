@@ -33,6 +33,14 @@ test.describe('app-gbfs-map', () => {
 
     // la capture data-fair est déclenchée une fois les couches rendues
     await expect.poll(() => page.evaluate(() => (window as any).__captureCalled)).toBe(true)
+
+    // le premier cadrage suit les données, pas la vue par défaut (monde / France)
+    await expect.poll(() => page.evaluate(() => {
+      const map = window.__MAP__
+      if (!map) return null
+      const center = map.getCenter()
+      return { lng: Math.round(center.lng * 10) / 10, lat: Math.round(center.lat * 10) / 10 }
+    })).toEqual({ lng: -1.5, lat: 47.2 })
   })
 
   test('les interrupteurs de la légende masquent et réaffichent chaque couche', async ({ page }) => {
