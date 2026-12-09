@@ -1,6 +1,6 @@
 {
   "name": "@data-fair/app-gbfs-map",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A map application for data-fair: GBFS shared mobility stations and vehicles",
   "type": "module",
   "author": "data-fair",
