@@ -40,7 +40,7 @@ export function useFamily () {
 
   // état de la détection, pour l'erreur affichée quand aucune couche n'est trouvée
   const resolved = ref(false)
-  const error = ref<string | null>(null)
+  const error = ref(false)
 
   let resolving = false
 
@@ -53,7 +53,7 @@ export function useFamily () {
     const selectedId = dataset?.id as string | undefined
     if (!selectedId || resolving) return
     resolving = true
-    error.value = null
+    error.value = false
     try {
       const fragments = await fetchJson<{ results: Array<{ id: string, title?: string, href?: string, schema?: Array<{ key?: string }> }> }>(
         fragmentsListUrl(application.apiUrl, selectedId))
@@ -96,7 +96,7 @@ export function useFamily () {
     } catch {
       // le jeu est peut-être en cours de finalisation : erreur remontée seulement si
       // aucune couche n'est déjà disponible dans la configuration
-      error.value = 'Impossible de charger les jeux de données liés. Le jeu sélectionné est peut-être en cours de finalisation.'
+      error.value = true
     } finally {
       resolving = false
     }

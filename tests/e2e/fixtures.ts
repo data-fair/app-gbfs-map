@@ -214,6 +214,8 @@ export async function mockApp (page: Page, options: MockOptions = {}) {
   })
 
   await page.route('**/tileserver/styles/klokantech-basic/style.json*', route => route.fulfill({ json: MINIMAL_STYLE }))
+  // l'application signale ce qui l'empêche de s'afficher, dans tous les modes
+  await page.route('**/api/v1/applications/app1/error', route => route.fulfill({ status: 204 }))
   // les jeux liés sont les fragments du jeu de métadonnées
   await page.route('**/api/v1/datasets?partOf=*', route => route.fulfill({ json: { count: fragments.length, results: fragments } }))
   await page.route('**/api/v1/datasets/gbfs-stations', route => route.fulfill({ json: DOCS['gbfs-stations'] }))
@@ -257,4 +259,13 @@ export async function clickMapAt (page: Page, lngLat: [number, number], { empty 
     return { x: p.x, y: p.y }
   }, lngLat)
   await page.mouse.click(box.x + point.x, box.y + point.y)
+}
+
+/** Messages signalés à data-fair (POST {href}/error) depuis le chargement de la page. */
+export function collectReports (page: Page): string[] {
+  const reports: string[] = []
+  page.on('request', request => {
+    if (request.method() === 'POST' && request.url().endsWith('/api/v1/applications/app1/error')) reports.push(request.postDataJSON().message)
+  })
+  return reports
 }

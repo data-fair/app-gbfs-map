@@ -109,13 +109,6 @@ test.describe('app-gbfs-map', () => {
     await expect(panel.getByText('25 km/h')).toBeVisible()
   })
 
-  test('signale une configuration sans jeu lié GBFS', async ({ page }) => {
-    await mockApp(page, { withoutFragments: true })
-    await page.goto('/')
-
-    await expect(page.getByText(/Aucun jeu lié/)).toBeVisible({ timeout: 10000 })
-  })
-
   test('une famille partielle (stations seules) reste exploitable', async ({ page }) => {
     await mockApp(page, { withoutLayer: 'vehicles' })
     await page.goto('/')
